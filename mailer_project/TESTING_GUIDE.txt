@@ -1,0 +1,436 @@
+TESTING & DEMO GUIDE - DJANGO MAILER
+====================================
+
+This guide helps you test all features of the Django Mailer application.
+
+
+DEMO SCENARIO
+=============
+
+Let's imagine you're sending a marketing email to your newsletter subscribers.
+We'll test the complete workflow.
+
+
+PREREQUISITE
+============
+
+Make sure Django server is running:
+- Terminal 1: run_server.bat
+- http://localhost:8000 should be accessible
+
+
+TEST SCENARIO SETUP
+===================
+
+PART 1: USER REGISTRATION & LOGIN
+---------------------------------
+
+1. Go to http://localhost:8000
+2. Click "Register"
+3. Enter details:
+   Email: demo@example.com
+   Password: DemoPass123!
+   Confirm: DemoPass123!
+4. Click "Register"
+5. Login with those credentials
+6. You should see Dashboard
+
+
+PART 2: UPLOAD RECIPIENTS
+--------------------------
+
+Option A: Use Sample File
+1. Open Command Prompt in project folder
+2. Run: python create_sample_excel.py
+3. This creates sample_recipients.xlsx with 8 test recipients
+
+Option B: Create Your Own Excel
+1. Open Excel or LibreOffice Calc
+2. Create columns:
+   A: name (header)
+   B: email (header)
+3. Add 3-5 rows of test data
+4. Save as: my_recipients.xlsx
+
+Upload Process:
+1. Click "Upload Excel" in menu
+2. Click "Select File"
+3. Choose your Excel file
+4. Click "Upload & Process"
+5. Should show success: "Successfully uploaded X recipients!"
+
+Verify:
+1. Click "Dashboard"
+2. Stats should show "Total Recipients: X"
+3. Click "Recipients List" to view all
+
+
+PART 3: CREATE EMAIL TEMPLATE
+------------------------------
+
+Create Template 1: Newsletter
+1. Click "Create Template"
+2. Subject: 
+   {{name}}, Check out our latest updates! 🎉
+
+3. Body:
+   Hello {{name}},
+   
+   We're thrilled to share our latest news and updates with you!
+   
+   Key highlights:
+   • New features released
+   • Improved performance
+   • Special offer just for you
+   
+   Click here to learn more: https://example.com
+   
+   Best regards,
+   The Team
+
+4. Click "Create Template"
+
+Create Template 2: Event Invitation
+1. Click "Create Template"
+2. Subject:
+   {{name}}, You're Invited to Our Webinar!
+
+3. Body:
+   Dear {{name}},
+   
+   You're invited to our exclusive webinar!
+   
+   Topic: Email Marketing Best Practices
+   Date: February 15, 2026
+   Time: 2:00 PM EST
+   Link: https://example.com/webinar
+   
+   {{name}}, don't miss this opportunity to learn from industry experts!
+   
+   Regards,
+   The Team
+
+4. Click "Create Template"
+
+Verify:
+1. Click "Dashboard"
+2. Stats should show "Templates: 2"
+
+
+PART 4: COMPOSE EMAILS
+----------------------
+
+Compose From Template 1:
+1. Click "Compose Email"
+2. Review recipients list (should show all uploaded recipients)
+3. Select Template: "{{name}}, Check out our latest updates!"
+4. Preview should show:
+   Subject: "John Doe, Check out our latest updates! 🎉"
+   Message with {{name}} replaced
+5. Click "Create & Send Emails"
+6. Should show: "Created X emails in queue!"
+
+Check Email Queue:
+1. Click "Email Queue"
+2. See all emails with status "Pending"
+3. Each email shows:
+   - Recipient name and email
+   - Personalized subject
+   - Message preview
+   - Status badge
+
+
+PART 5: SEND EMAILS (Optional - requires Celery)
+------------------------------------------------
+
+If Celery Worker is running (run_celery_worker.bat):
+
+1. Click "Send All Pending Emails"
+2. Celery will process emails
+3. Status will change from "Pending" to "Sent"
+4. Watch Celery worker terminal for progress
+
+If Celery not running:
+- Emails stay in "Pending" status
+- They're queued for later sending
+
+
+PART 6: VIEW DASHBOARD
+----------------------
+
+1. Click "Dashboard"
+2. See overview with stats:
+   - Total Recipients
+   - Number of Templates
+   - Pending Emails
+   - Sent Emails
+3. Recent emails table showing latest activity
+
+
+TEST CASES
+==========
+
+TEST CASE 1: Invalid Email Format
+---------------------------------
+1. Create Excel with invalid email: "john@invalid"
+2. Upload file
+3. Should reject invalid emails with warning
+4. Valid emails still imported
+
+TEST CASE 2: Duplicate Recipients
+---------------------------------
+1. Upload same Excel file twice
+2. Should not create duplicates
+3. Shows warning about existing recipients
+
+TEST CASE 3: Template with Multiple Placeholders
+-----------------------------------------------
+1. Create template with:
+   Subject: Special offer for {{name}}!
+   Body: Hi {{name}}, {{name}}, please use code {{name}}25
+2. When sent, {{name}} is replaced each time
+
+TEST CASE 4: Upload Different File Types
+----------------------------------------
+1. Try uploading .csv or .xls file
+2. Should show error: "Only .xlsx files accepted"
+3. Upload correct .xlsx file
+4. Should succeed
+
+TEST CASE 5: Empty Recipients
+-------------------------------
+1. Try to compose email with no recipients
+2. Should show warning
+
+TEST CASE 6: Logout & Relogin
+-------------------------------
+1. Click "Logout"
+2. Click "Login"
+3. Login with credentials
+4. All data should still be there
+5. Verify recipients and templates are preserved
+
+
+PERFORMANCE TESTS
+=================
+
+TEST: Large Recipient List
+--------------------------
+1. Create Excel with 100+ recipients
+2. Upload file
+3. Should complete without error
+4. Check queue handles large batches
+
+TEST: Long Email Body
+---------------------
+1. Create template with 1000+ characters
+2. Compose emails
+3. Queue should handle large content
+4. Preview should display correctly
+
+
+DATA VALIDATION TESTS
+====================
+
+TEST: Required Fields
+---------------------
+1. Try to create template without subject: Should fail
+2. Try to create template without body: Should fail
+3. Try to upload file without headers: Should fail
+
+TEST: Email Format Validation
+------------------------------
+1. Upload Excel with: "notanemail"
+2. Should reject and skip
+3. Valid emails in same file should import
+
+TEST: Duplicate Handling
+------------------------
+1. Upload same recipient twice
+2. Should prevent duplicates
+3. Show appropriate message
+
+
+SECURITY TESTS
+==============
+
+TEST: Login Required
+--------------------
+1. Logout
+2. Try to access /email_queue/dashboard/
+3. Should redirect to login
+
+TEST: User Data Isolation
+--------------------------
+1. Create Account 1: user1@example.com
+2. Upload 5 recipients
+3. Create Account 2: user2@example.com
+4. Upload different recipients
+5. User 1 should only see their recipients
+6. User 2 should only see their recipients
+
+
+BROWSER COMPATIBILITY
+====================
+
+Test in different browsers:
+- Chrome ✓
+- Firefox ✓
+- Edge ✓
+- Safari ✓
+
+Test responsive design:
+- Desktop (1920x1080) ✓
+- Tablet (768x1024) ✓
+- Mobile (375x667) ✓
+
+
+ADMIN PANEL TESTS
+=================
+
+1. Go to http://localhost:8000/admin/
+2. Login with superuser (created during setup)
+3. View:
+   - Users
+   - User Profiles
+   - Message Templates
+   - Recipients
+   - Email Queue
+   - Upload Sessions
+4. Try adding/editing records
+5. Verify changes reflect in main app
+
+
+COMMON TESTING SCENARIOS
+========================
+
+SCENARIO 1: Small Business Newsletter
+--------------------------------------
+1. Upload 10-20 customers
+2. Create weekly newsletter template
+3. Compose emails
+4. Send
+5. Monitor delivery
+
+SCENARIO 2: Event Invitation
+----------------------------
+1. Upload event attendees (50+)
+2. Create invitation template
+3. Personalize with {{name}}
+4. Send bulk invitations
+5. Track responses
+
+SCENARIO 3: Promotional Campaign
+--------------------------------
+1. Upload segmented list
+2. Create promotional template
+3. Add personalization
+4. Schedule and send
+5. Monitor open rates
+
+
+TROUBLESHOOTING DURING TESTS
+=============================
+
+Issue: File upload fails
+Solution:
+- Ensure .xlsx format
+- Check column headers (name, email)
+- Verify email format (contains @)
+
+Issue: Template not creating
+Solution:
+- Check all fields filled
+- No special characters in subject
+- Ensure {{name}} placeholder is correct
+
+Issue: Emails not sending
+Solution:
+- Check Celery worker is running
+- Check Redis connection
+- Verify email settings in settings.py
+
+Issue: Login fails
+Solution:
+- Check email/password correct
+- Verify account was registered
+- Try using superuser account
+
+
+VISUAL INSPECTION CHECKLIST
+===========================
+
+□ Login page displays correctly
+□ Registration form validates input
+□ Dashboard shows correct statistics
+□ Upload form accepts only .xlsx
+□ Template form has proper styling
+□ Email queue displays paginated list
+□ Preview shows personalized content
+□ Status badges show correct colors
+□ Responsive layout works on mobile
+□ Navigation menu is accessible
+□ Messages display properly
+□ Tables are readable
+
+
+PERFORMANCE CHECKLIST
+====================
+
+□ Page loads in < 2 seconds
+□ File upload completes in < 5 seconds
+□ Email queuing is instant
+□ Dashboard refreshes quickly
+□ Navigation is smooth
+□ Large lists are paginated
+
+
+TEST RESULTS TEMPLATE
+====================
+
+Test Date: ___________
+Tester: ___________
+Build/Version: ___________
+
+Feature: User Authentication
+Status: □ Pass □ Fail
+Issues: _________________
+
+Feature: Excel Upload
+Status: □ Pass □ Fail
+Issues: _________________
+
+Feature: Email Templates
+Status: □ Pass □ Fail
+Issues: _________________
+
+Feature: Email Composition
+Status: □ Pass □ Fail
+Issues: _________________
+
+Feature: Email Queue
+Status: □ Pass □ Fail
+Issues: _________________
+
+Feature: Email Sending
+Status: □ Pass □ Fail
+Issues: _________________
+
+Overall Status: □ Pass □ Fail
+
+Notes: _________________
+
+
+NEXT STEPS
+==========
+
+After testing:
+1. Document any issues found
+2. Review error messages
+3. Check database integrity
+4. Verify all data is properly stored
+5. Test with real email sending
+
+
+Enjoy testing Django Mailer! 🚀
+

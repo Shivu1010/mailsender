@@ -1,0 +1,63 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Upload Excel - Mailer{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4 mt-4">
+            <h2 class="mb-4">📤 Upload Excel File</h2>
+            
+            <div class="alert alert-info">
+                <strong>File Format Required:</strong>
+                <ul class="mb-0 mt-2">
+                    <li>File must be in <code>.xlsx</code> format</li>
+                    <li>Must contain columns: <code>name</code> and <code>email</code></li>
+                    <li>First row should be headers</li>
+                    <li>Data starts from second row</li>
+                </ul>
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="id_file" class="form-label">Select Excel File</label>
+                    <input type="file" class="form-control" id="id_file" name="file" accept=".xlsx" required>
+                    <small class="form-text text-muted">Only .xlsx files are accepted</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    Upload & Process
+                </button>
+                <a href="{% url 'email_queue:dashboard' %}" class="btn btn-secondary btn-lg w-100 mt-2">
+                    Cancel
+                </a>
+            </form>
+
+            <hr class="my-4">
+
+            <h5>Example File Format:</h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>name</th>
+                            <th>email</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>John Doe</td>
+                            <td>john@example.com</td>
+                        </tr>
+                        <tr>
+                            <td>Jane Smith</td>
+                            <td>jane@example.com</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

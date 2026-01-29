@@ -1,0 +1,473 @@
+WINDOWS COMMAND REFERENCE - DJANGO MAILER
+==========================================
+
+This guide provides all the Windows commands you might need.
+
+
+INITIAL SETUP - RUN THESE ONCE
+==============================
+
+1. NAVIGATE TO PROJECT FOLDER
+   cd d:\mailer\mailer_project
+
+2. CREATE DATABASE (Run PostgreSQL Command Line)
+   psql -U postgres
+   CREATE DATABASE mailer_db;
+   \q
+
+3. SETUP DJANGO PROJECT
+   setup.bat
+   
+   Follow prompts:
+   - Press Enter for each step
+   - Create superuser when prompted
+   - Save superuser credentials
+
+
+DAILY USAGE - RUN THESE EACH TIME
+=================================
+
+TERMINAL 1 - Start Django Server (REQUIRED)
+------------------------------------------
+cd d:\mailer\mailer_project
+run_server.bat
+
+This starts the web server at http://localhost:8000
+
+TERMINAL 2 - Start Celery Worker (OPTIONAL for email sending)
+-------------------------------------------------------------
+cd d:\mailer\mailer_project
+run_celery_worker.bat
+
+Keep this running to send emails
+
+
+COMMON COMMANDS
+===============
+
+PYTHON/DJANGO COMMANDS
+(Only use if batch scripts don't work)
+
+Virtual Environment:
+- Activate:   venv\Scripts\activate.bat
+- Deactivate: deactivate
+
+Django:
+- Check setup:             python manage.py check
+- Make migrations:         python manage.py makemigrations
+- Apply migrations:        python manage.py migrate
+- Create superuser:        python manage.py createsuperuser
+- Collect static files:    python manage.py collectstatic --noinput
+- Create test data:        python create_sample_excel.py
+- Start dev server:        python manage.py runserver
+- Access shell:            python manage.py shell
+
+Database:
+- Reset database:          python manage.py flush --no-input
+
+
+POSTGRESQL COMMANDS
+(Windows Command Line)
+
+Check PostgreSQL version:
+  psql --version
+
+Connect to PostgreSQL:
+  psql -U postgres
+
+Inside psql command line:
+- List databases:          \l
+- Connect to database:     \c mailer_db
+- List tables:             \dt
+- Describe table:          \d table_name
+- Run SQL query:           SELECT * FROM table_name;
+- Exit:                    \q
+
+Create database:
+  psql -U postgres -c "CREATE DATABASE mailer_db;"
+
+Drop database:
+  psql -U postgres -c "DROP DATABASE mailer_db;"
+
+Backup database:
+  pg_dump -U postgres mailer_db > backup.sql
+
+Restore database:
+  psql -U postgres mailer_db < backup.sql
+
+
+REDIS COMMANDS
+(For background email sending)
+
+Start Redis:
+- Windows binary:          redis-server.exe
+- WSL2:                    wsl redis-server
+
+Test Redis connection:
+- Windows Command:         redis-cli ping
+- Should return:           PONG
+
+Check Redis info:
+- Command:                 redis-cli info
+
+
+CELERY COMMANDS
+(Background task processing)
+
+Start worker:
+  celery -A mailer_project worker -l info
+
+Start beat (scheduler):
+  celery -A mailer_project beat -l info
+
+Purge tasks:
+  celery -A mailer_project purge
+
+Inspect active tasks:
+  celery -A mailer_project inspect active
+
+
+PIP COMMANDS
+(Python package management)
+
+Activate venv first:
+  venv\Scripts\activate.bat
+
+Install packages:
+  pip install package_name
+
+Install from file:
+  pip install -r requirements.txt
+
+List installed:
+  pip list
+
+Update pip:
+  python -m pip install --upgrade pip
+
+Show package info:
+  pip show package_name
+
+Search package:
+  pip search package_name
+
+
+GIT COMMANDS (Optional version control)
+=======================================
+
+Initialize repository:
+  git init
+
+Add all files:
+  git add .
+
+Commit changes:
+  git commit -m "message"
+
+View status:
+  git status
+
+View log:
+  git log
+
+
+FILE MANAGEMENT COMMANDS
+========================
+
+Change directory:
+  cd path\to\directory
+
+List files:
+  dir
+  ls (shows details)
+
+Create folder:
+  mkdir folder_name
+
+Delete folder:
+  rmdir folder_name
+  rmdir /s folder_name (with contents)
+
+Copy file:
+  copy source.txt destination.txt
+
+Delete file:
+  del filename.txt
+
+Find file:
+  findstr /s "text" *.txt
+
+Search for file:
+  dir /s filename.txt
+
+
+PROCESS MANAGEMENT COMMANDS
+============================
+
+See running processes:
+  tasklist
+
+Kill process by ID:
+  taskkill /PID 1234
+  taskkill /IM python.exe
+
+Find process using port:
+  netstat -ano | findstr :8000
+
+Kill process using port:
+  For /F "tokens=5" %a in ('netstat -ano ^| find ":8000"') do taskkill /PID %a /F
+
+
+TROUBLESHOOTING COMMANDS
+========================
+
+Check Python installation:
+  python --version
+  python -m pip --version
+
+Check Django installation:
+  python -c "import django; print(django.get_version())"
+
+Check PostgreSQL connection:
+  psql -U postgres -h localhost -d mailer_db -c "SELECT 1"
+
+Check Redis connection:
+  redis-cli ping
+
+View Django logs:
+  (Check terminal output where server is running)
+
+View Celery logs:
+  (Check terminal output where Celery worker is running)
+
+Test email configuration:
+  python manage.py shell
+  >>> from django.core.mail import send_mail
+  >>> send_mail('Test', 'Body', 'from@example.com', ['to@example.com'])
+
+
+BATCH FILE COMMANDS
+(If batch scripts aren't working)
+
+To run Python script:
+  python script_name.py
+
+To run Django command:
+  python manage.py command_name
+
+To start server on different port:
+  python manage.py runserver 8001
+
+
+ENVIRONMENT SETUP
+=================
+
+Set environment variable temporarily:
+  set DJANGO_SETTINGS_MODULE=mailer_project.settings
+
+Set environment variable permanently:
+  Windows+R → sysdm.cpl → Environment Variables
+
+Change environment path:
+  Edit PATH in environment variables
+  Add: C:\Python310 (or your Python location)
+
+
+ADVANCED COMMANDS
+=================
+
+Run migrations for specific app:
+  python manage.py makemigrations auth_system
+  python manage.py migrate auth_system
+
+Show SQL for migration:
+  python manage.py sqlmigrate auth_system 0001
+
+Create superuser programmatically:
+  python manage.py shell
+  >>> from django.contrib.auth import get_user_model
+  >>> User = get_user_model()
+  >>> User.objects.create_superuser('admin@example.com', 'admin@example.com', 'password')
+
+Run tests:
+  python manage.py test
+
+Run specific test:
+  python manage.py test auth_system.tests
+
+Check requirements:
+  pip check
+
+Export requirements:
+  pip freeze > requirements_current.txt
+
+
+DOCKER COMMANDS (If using Docker)
+=================================
+
+Build image:
+  docker build -t mailer .
+
+Run container:
+  docker run -p 8000:8000 mailer
+
+Stop container:
+  docker stop container_id
+
+
+WINDOWS SYSTEM COMMANDS
+=======================
+
+Open Services:
+  services.msc
+  (Check PostgreSQL service status)
+
+Open Task Manager:
+  taskmgr
+
+Open Environment Variables:
+  sysdm.cpl
+
+Open System Properties:
+  control system
+
+Restart computer:
+  shutdown /r /t 0
+
+Shutdown computer:
+  shutdown /s /t 0
+
+
+QUICK TROUBLESHOOTING
+====================
+
+Problem: Module not found error
+Solution:
+  pip install -r requirements.txt
+  Activate venv: venv\Scripts\activate.bat
+
+Problem: Port 8000 in use
+Solution:
+  netstat -ano | findstr :8000
+  taskkill /PID [PID] /F
+
+Problem: PostgreSQL connection error
+Solution:
+  Check PostgreSQL is running:
+    tasklist | findstr postgres
+  Check database exists:
+    psql -U postgres -l
+
+Problem: Python not found
+Solution:
+  Add Python to PATH
+  Restart Command Prompt
+  Check: python --version
+
+Problem: pip not working
+Solution:
+  Use: python -m pip instead of pip
+
+Problem: Permission denied
+Solution:
+  Run Command Prompt as Administrator
+
+
+USEFUL SHORTCUTS
+================
+
+Ctrl+C              Stop running server
+Ctrl+L              Clear terminal (some terminals)
+Tab                 Autocomplete command
+Up Arrow            Previous command
+Down Arrow          Next command
+Ctrl+A              Select all
+Ctrl+C              Copy
+Ctrl+V              Paste
+Ctrl+X              Cut
+
+
+COMMAND ABBREVIATIONS
+====================
+
+cd                  Change directory
+dir                 List directory
+cls                 Clear screen
+del                 Delete file
+copy                Copy file
+move                Move file
+mkdir               Make directory
+rmdir               Remove directory
+tasklist            List running processes
+taskkill            Kill process
+ipconfig            Show IP configuration
+ping                Test connection
+netstat             Network status
+
+
+WINDOWS ENVIRONMENT PATHS
+==========================
+
+Python:              C:\Python310\
+PostgreSQL:          C:\Program Files\PostgreSQL\15\bin\
+Django Project:      d:\mailer\mailer_project\
+Virtual Env:         d:\mailer\mailer_project\venv\
+Database:            localhost:5432/mailer_db
+Django Server:       http://127.0.0.1:8000
+Admin Panel:         http://127.0.0.1:8000/admin/
+Redis Server:        localhost:6379
+
+
+HELPFUL TIPS
+============
+
+✓ Always activate virtual environment first
+✓ Run Django server before accessing web app
+✓ Keep batch script terminal windows open
+✓ Check terminal output for error messages
+✓ Use Ctrl+C to stop running commands
+✓ Use Up arrow to repeat last command
+✓ Run as Administrator if permission denied
+✓ Check PostgreSQL is running for database errors
+✓ Check Redis is running for email sending
+✓ Keep browser developer tools open for debugging
+
+
+GETTING HELP
+============
+
+View command help:
+  command /?
+  command --help
+
+Example:
+  python --help
+  psql --help
+  django-admin help
+
+Online Resources:
+  Django Docs:    https://docs.djangoproject.com/
+  PostgreSQL:     https://www.postgresql.org/docs/
+  Python Docs:    https://docs.python.org/3/
+  Celery Docs:    https://docs.celeryproject.io/
+
+
+NEXT STEPS
+==========
+
+1. Read INSTALLATION_GUIDE.txt for step-by-step setup
+2. Use QUICKSTART.txt for daily operations
+3. Run setup.bat to initialize project
+4. Run run_server.bat to start application
+5. Access http://localhost:8000 in browser
+
+
+Quick Start (3 commands):
+1. cd d:\mailer\mailer_project
+2. setup.bat
+3. run_server.bat
+
+Then go to: http://localhost:8000
+
+Good luck with Django Mailer! 🚀
+

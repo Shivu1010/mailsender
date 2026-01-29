@@ -1,0 +1,307 @@
+COMPLETE SETUP GUIDE - DJANGO MAILER FOR WINDOWS
+=================================================
+
+This guide walks you through the entire setup process step-by-step.
+
+PREREQUISITES CHECK
+===================
+
+Before starting, verify you have:
+
+□ Windows 10/11 with admin access
+□ Internet connection for downloading packages
+□ At least 2GB free disk space
+□ Administrative privileges
+
+
+STEP 1: INSTALL PYTHON
+======================
+
+1. Go to https://www.python.org/downloads/
+2. Download Python 3.10 or 3.11 (recommended)
+3. Run the installer
+4. IMPORTANT: Check "Add Python to PATH" ✓
+5. Click "Install Now"
+6. Wait for completion
+
+Verify installation:
+- Open Command Prompt (Windows+R, type "cmd")
+- Type: python --version
+- Should show: Python 3.10.x (or similar)
+
+
+STEP 2: INSTALL POSTGRESQL
+============================
+
+1. Go to https://www.postgresql.org/download/windows/
+2. Download PostgreSQL 15 or 14 (recommended)
+3. Run the installer
+4. Follow installation steps:
+   - Installation directory: Default (C:\Program Files\PostgreSQL)
+   - Components: Check all ✓
+   - Data Directory: Default
+   - Password for postgres user: Choose strong password (write it down!)
+   - Port: 5432 (default)
+   - Locale: en_US
+5. Click "Next" until "Launch Stack Builder" (uncheck if not needed)
+6. Finish installation
+
+Verify installation:
+- Open Command Prompt
+- Type: psql --version
+- Should show: psql (PostgreSQL) 15.x (or similar)
+
+
+STEP 3: CREATE DATABASE
+=======================
+
+1. Open Command Prompt
+2. Type: psql -U postgres
+3. Enter password you set in Step 2
+4. You should see: postgres=#
+
+5. Copy and paste this command:
+   CREATE DATABASE mailer_db;
+
+6. Verify creation:
+   \l
+   (You should see mailer_db in the list)
+
+7. Exit:
+   \q
+
+Great! Database is ready.
+
+
+STEP 4: INSTALL REDIS (OPTIONAL)
+==================================
+
+Redis is needed to send emails in background. 
+
+OPTION A: Skip for now (emails won't send, but app works)
+OPTION B: Install via WSL2 (Recommended for Windows)
+
+For Option B (WSL2):
+1. Install WSL2 if not already:
+   Windows+R → "powershell" (Run as admin)
+   Type: wsl --install
+   Restart Windows
+
+2. Open PowerShell and run:
+   wsl
+   sudo apt-get update
+   sudo apt-get install redis-server
+   redis-server
+
+3. Keep Redis terminal open while running Celery
+
+
+STEP 5: SETUP DJANGO PROJECT
+=============================
+
+1. Open Command Prompt
+2. Navigate to project:
+   cd d:\mailer\mailer_project
+
+3. Run setup script:
+   setup.bat
+
+4. Follow prompts:
+   - Virtual environment creation: Automatic
+   - Pip upgrade: Automatic
+   - Package installation: Automatic
+   - Database migrations: Automatic
+   - Superuser creation: 
+     * Email: your-email@example.com
+     * Password: Choose strong password
+     * Confirm password: Re-enter password
+     * Write down these credentials!
+
+5. Wait for completion (takes 2-5 minutes)
+
+Success! Django is configured.
+
+
+STEP 6: START THE APPLICATION
+==============================
+
+You need TWO terminal windows:
+
+TERMINAL 1 - Django Server (REQUIRED)
+-------------------------------------
+1. Open Command Prompt
+2. Go to: cd d:\mailer\mailer_project
+3. Run: run_server.bat
+4. Wait for: "Starting development server at http://127.0.0.1:8000/"
+5. Keep this window open
+
+TERMINAL 2 - Celery Worker (OPTIONAL for emails)
+-----------------------------------------------
+Only if you want to send real emails:
+
+1. Open another Command Prompt
+2. Go to: cd d:\mailer\mailer_project
+3. Start Redis (in WSL or separate window)
+4. Run: run_celery_worker.bat
+5. Keep this window open
+
+
+STEP 7: FIRST LOGIN
+===================
+
+1. Open browser: http://localhost:8000
+2. You should see the Mailer login page
+3. Click "Register" to create new account
+4. Enter:
+   - Email: your-email@example.com
+   - Password: Choose strong password
+   - Confirm password
+5. Click "Register"
+6. You'll be redirected to login page
+7. Enter your email and password
+8. Click "Login"
+9. You should see the Dashboard
+
+
+STEP 8: TEST THE APPLICATION
+=============================
+
+Now let's test all features:
+
+TEST 1: Create Sample Excel File
+--------------------------------
+1. Open Command Prompt in project folder
+2. Run: python create_sample_excel.py
+3. This creates: sample_recipients.xlsx
+
+TEST 2: Upload Recipients
+--------------------------
+1. Click "Upload Excel" in menu
+2. Click "Select Excel File"
+3. Choose: sample_recipients.xlsx
+4. Click "Upload & Process"
+5. Should see: "Successfully uploaded 8 recipients!"
+
+TEST 3: Create Email Template
+------------------------------
+1. Click "Create Template"
+2. Enter:
+   Subject: Hello {{name}}, welcome!
+   Body: Dear {{name}},
+         
+         Welcome to our email system.
+         
+         Best regards,
+         The Team
+3. Click "Create Template"
+4. Should see success message
+
+TEST 4: Compose Emails
+----------------------
+1. Click "Compose Email"
+2. Select the template
+3. See preview with "John Doe" as sample
+4. Click "Create & Send Emails"
+5. Should see: "Created 8 emails in queue!"
+
+TEST 5: View Email Queue
+------------------------
+1. Click "Email Queue"
+2. See all 8 emails with status "Pending"
+3. Each email shows recipient name, email, and message preview
+4. Click "Send All Pending Emails" (if Celery is running)
+5. Status will change to "Sent" after sending
+
+
+CONGRATULATIONS!
+================
+
+Your Django Mailer application is fully functional! 🎉
+
+You can now:
+✓ Upload Excel files with recipients
+✓ Create email templates with placeholders
+✓ Send personalized emails to all recipients
+✓ Track email delivery status
+✓ Manage multiple users and templates
+
+
+ONGOING USAGE
+=============
+
+Every time you want to use the application:
+
+1. Make sure PostgreSQL is running
+2. Open Terminal 1: cd d:\mailer\mailer_project && run_server.bat
+3. (Optional) Open Terminal 2: run_celery_worker.bat
+4. Go to http://localhost:8000
+5. Login with your credentials
+
+
+TROUBLESHOOTING
+===============
+
+Problem: "PostgreSQL not found"
+Solution: Install PostgreSQL from https://www.postgresql.org/download/windows/
+
+Problem: "Cannot create virtual environment"
+Solution: Reinstall Python with "Add Python to PATH" checked
+
+Problem: "Port 8000 already in use"
+Solution: 
+- Either close other Django instances
+- Or use: python manage.py runserver 8001
+
+Problem: "Emails not sending"
+Solution:
+- Ensure Celery Worker is running
+- Check Celery terminal for errors
+- Ensure Redis is running
+
+Problem: "Cannot upload Excel file"
+Solution:
+- File must be .xlsx (not .xls)
+- Must have columns: name, email
+- Emails must be valid format (contain @)
+
+Problem: "Cannot login"
+Solution:
+- Check email and password are correct
+- Verify account was created (register page)
+- Use superuser account if needed
+
+
+NEXT STEPS
+==========
+
+1. Read: QUICKSTART.txt (for daily usage)
+2. Read: README.md (for detailed documentation)
+3. Explore: http://localhost:8000/admin/ (Django admin)
+4. Customize: mailer_project/settings.py (for email configuration)
+
+
+IMPORTANT FOLDERS
+=================
+
+📁 d:\mailer\mailer_project\
+   ├── manage.py
+   ├── run_server.bat          ← Start Django
+   ├── run_celery_worker.bat   ← Start background worker
+   ├── requirements.txt        ← Dependencies
+   ├── README.md               ← Full documentation
+   ├── QUICKSTART.txt          ← Quick usage guide
+   └── create_sample_excel.py  ← Generate test file
+
+
+SUPPORT
+=======
+
+If you encounter issues:
+1. Check the error message in terminal
+2. Read README.md troubleshooting section
+3. Verify PostgreSQL and Redis are running
+4. Check that all files are in correct location
+
+
+Enjoy using Django Mailer! 🚀
+

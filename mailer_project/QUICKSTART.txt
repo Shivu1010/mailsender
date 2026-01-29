@@ -1,0 +1,218 @@
+QUICK START GUIDE - DJANGO MAILER
+==================================
+
+FIRST TIME SETUP (5-10 minutes)
+==============================
+
+1. INSTALL DEPENDENCIES
+   - Download Python: https://www.python.org/downloads/ (3.8+)
+   - Download PostgreSQL: https://www.postgresql.org/download/windows/
+   - Download Redis: https://github.com/microsoftarchive/redis/releases
+
+2. CREATE DATABASE
+   - Open Command Prompt
+   - Run: psql -U postgres
+   - Paste: CREATE DATABASE mailer_db;
+   - Paste: \q
+
+3. SETUP PROJECT
+   - Open Command Prompt in mailer_project folder
+   - Run: setup.bat
+   - Follow prompts (create superuser account)
+
+4. START SERVER
+   - Run: run_server.bat
+   - Wait for "Starting development server at http://127.0.0.1:8000/"
+   - Open http://localhost:8000 in browser
+
+5. CREATE ACCOUNT & LOGIN
+   - Click "Register"
+   - Enter email and password
+   - Login with your credentials
+
+
+USING THE APPLICATION
+======================
+
+WORKFLOW:
+1. Login → Upload Excel → Create Template → Compose Email → Send
+
+DETAILED STEPS:
+
+Step 1: Upload Recipients (Excel File)
+-------------------------------------
+- Click "Upload Excel" in menu
+- Click "Select Excel File"
+- Choose your .xlsx file
+- Format required:
+  Column A (name): John Doe
+  Column B (email): john@example.com
+
+Step 2: Create Email Template
+-----------------------------
+- Click "Create Template"
+- Subject: "Hello {{name}}, special offer!"
+- Body: "Dear {{name}}, Check out our new products..."
+- Use {{name}} for placeholder
+- Click "Create Template"
+
+Step 3: Compose Emails
+---------------------
+- Click "Compose Email"
+- Sees all recipients and templates
+- Select template
+- Preview shows sample email
+- Click "Create & Send Emails"
+
+Step 4: Send Emails
+------------------
+- Go to "Email Queue"
+- See all queued emails
+- Click "Send All Pending Emails"
+- Status updates to "Sent" when done
+
+Step 5: Monitor
+--------------
+- Dashboard shows statistics
+- Check "Email Queue" for status
+- View sent, pending, and failed emails
+
+
+TERMINAL WINDOWS YOU NEED
+=========================
+
+WINDOW 1: Django Server (REQUIRED)
+----------------------------------
+Run: run_server.bat
+Keep open while using the app
+Shows: "Starting development server at http://127.0.0.1:8000/"
+
+WINDOW 2: Celery Worker (OPTIONAL for sending)
+----------------------------------------------
+Run: run_celery_worker.bat
+Needed to actually send emails
+If closed, emails stay in queue
+
+WINDOW 3: PostgreSQL (REQUIRED)
+-------------------------------
+On Windows, PostgreSQL usually runs as service
+Check: Services → PostgreSQL
+Start if not running
+
+
+EMAIL CONFIGURATION (OPTIONAL)
+=============================
+
+To send real emails through Gmail:
+
+1. Go to myaccount.google.com/apppasswords
+2. Generate an App Password
+3. Edit: mailer_project/settings.py
+   Find:
+   EMAIL_HOST_USER = 'your-email@gmail.com'
+   EMAIL_HOST_PASSWORD = 'your-app-password'
+4. Replace with your Gmail and App Password
+5. Restart Django server
+
+
+TROUBLESHOOTING
+===============
+
+"PostgreSQL not found" error:
+- Make sure PostgreSQL is installed
+- Verify in Services: Windows+R → services.msc
+
+"Cannot connect to Redis":
+- Optional for testing (emails won't send)
+- Install Redis or skip for now
+
+"Port 8000 already in use":
+- Kill process or use port 8001
+- python manage.py runserver 8001
+
+"File upload fails":
+- Check Excel has columns: name, email
+- Emails must be valid format (contain @)
+- File must be .xlsx (not .xls)
+
+"Can't login":
+- Check email and password are correct
+- Use superuser account if needed
+
+
+FILE PATHS
+==========
+
+You are here: d:\mailer\mailer_project\
+
+Important files:
+- manage.py              (Run commands)
+- requirements.txt       (Dependencies)
+- setup.bat              (First-time setup)
+- run_server.bat         (Start server)
+- mailer_project/settings.py  (Configuration)
+
+
+ADMIN PANEL
+===========
+
+Access Django admin at: http://localhost:8000/admin/
+
+Login with superuser account (created during setup)
+
+Here you can:
+- Manage users
+- View/edit templates
+- View/edit recipients
+- View/edit email queue
+- Check upload sessions
+
+
+SAMPLE EMAIL TEMPLATE
+====================
+
+Subject: {{name}}, you're invited!
+
+Body:
+Hello {{name}},
+
+We're excited to invite you to our exclusive event!
+
+Date: January 30, 2026
+Time: 2:00 PM
+Location: Online
+
+Please confirm your attendance by replying to this email.
+
+Best regards,
+The Event Team
+
+---
+Result: "Hello John, you're invited!" when sent to John
+
+
+TIPS & TRICKS
+=============
+
+✓ Always create template before composing emails
+✓ Upload recipients in batches (Excel format is efficient)
+✓ Use meaningful subject lines with {{name}} for engagement
+✓ Keep email body under 500 words for better delivery
+✓ Check queue before sending large batches
+✓ Monitor Celery worker window for sending status
+✓ Use dashboard to track statistics
+
+
+GETTING HELP
+============
+
+Check logs in server window for errors
+Database issues? Check PostgreSQL is running
+Email not sending? Check Celery worker is running
+Template not working? Check {{name}} syntax is exact
+
+
+Next: Open http://localhost:8000 and start using the app!
+
+Questions? See README.md for detailed documentation.
+

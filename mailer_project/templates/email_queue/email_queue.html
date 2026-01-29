@@ -1,0 +1,118 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Email Queue - Mailer{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>📋 Email Queue</h2>
+        <p class="text-muted">Manage and track all your emails</p>
+    </div>
+</div>
+
+{% if email_queue %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <form method="post" action="{% url 'email_queue:send_all_emails' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-lg">
+                🚀 Send All Pending Emails
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Recipient</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                            <th>Message Preview</th>
+                            <th>Created</th>
+                            <th>Sent At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for email in email_queue %}
+                        <tr>
+                            <td>
+                                <strong>{{ email.recipient.name }}</strong><br>
+                                <small class="text-muted">{{ email.recipient.email }}</small>
+                            </td>
+                            <td>
+                                <small>{{ email.subject|truncatewords:10 }}</small>
+                            </td>
+                            <td>
+                                {% if email.status == 'sent' %}
+                                    <span class="badge bg-success">✓ Sent</span>
+                                {% elif email.status == 'failed' %}
+                                    <span class="badge bg-danger">✗ Failed</span>
+                                    {% if email.error_message %}
+                                    <br><small class="text-danger">{{ email.error_message|truncatewords:5 }}</small>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-warning">⏳ Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ email.body|truncatewords:10 }}</small>
+                            </td>
+                            <td>{{ email.created_at|date:"M d, H:i" }}</td>
+                            <td>
+                                {% if email.sent_at %}
+                                    {{ email.sent_at|date:"M d, H:i" }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if total_pages > 1 %}
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if current_page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">First</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ current_page|add:'-1' }}">Previous</a>
+                    </li>
+                    {% endif %}
+
+                    {% for page_num in ""|add:total_pages|slice:"0"|rjust:"1" %}
+                    <li class="page-item {% if page_num == current_page %}active{% endif %}">
+                        <span class="page-link">Page {{ current_page }} of {{ total_pages }}</span>
+                    </li>
+                    {% endfor %}
+
+                    {% if current_page < total_pages %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ current_page|add:'1' }}">Next</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ total_pages }}">Last</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <strong>No emails in queue yet.</strong> 
+    <a href="{% url 'email_queue:compose_email' %}">Create and send emails</a>
+</div>
+{% endif %}
+{% endblock %}
